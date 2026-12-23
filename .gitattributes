@@ -1,0 +1,2 @@
+# include_str! embeds WGSL verbatim, including checkout line endings.
+*.wgsl text eol=lf

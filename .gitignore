@@ -1,0 +1,6 @@
+/target
+# Local model weights and oracle dumps never enter the repository.
+/models
+/.golden
+*.wav
+!tests/data/*.wav

@@ -1,0 +1,49 @@
+[package]
+name = "confucius4-tts-wgpu"
+version = "0.1.0"
+edition = "2021"
+description = "Confucius4-TTS zero-shot speech synthesis in Rust — wgpu GPU and hand-written CPU inference"
+license = "Apache-2.0"
+
+[lib]
+name = "confucius4_tts_wgpu"
+path = "src/lib.rs"
+
+[[bin]]
+name = "confucius4-tts"
+path = "src/main.rs"
+
+[[bin]]
+name = "gpu_check"
+path = "src/bin/gpu_check.rs"
+
+[dependencies]
+# Vulkan/GL/Metal only; see ming-3.0-tts-wgpu for why dx12 is dropped.
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "metal", "gles", "vulkan", "wgsl", "webgpu"] }
+pollster = "0.4"
+bytemuck = { version = "1", features = ["derive"] }
+memmap2 = "0.9"
+safetensors = "0.4"
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+hound = "3"
+tokenizers = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = "1"
+regex = "1"
+rustfft = "6"
+# CPU twin backend: low-level primitives only (no NN framework), same as the
+# ming-3.0-tts-wgpu / m5-tts-wgpu CPU paths.
+rayon = "1.10"
+# Static WGSL validation for gpu_check and headless tests (reuses wgpu's naga).
+naga = { version = "30", default-features = false, features = ["wgsl-in"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+
+# The CPU reference path is exercised by the parity tests in debug builds too;
+# keep its inner loops from being unusably slow.
+[profile.dev.package."*"]
+opt-level = 2
